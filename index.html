@@ -2802,5 +2802,46 @@
       requestAnimationFrame(animLoop);
     })();
   </script>
+  <script>
+(function(){
+  if (typeof renderAll !== 'function') return;
+  function addBtn(){
+    const f = document.getElementById('sessionFooter');
+    const d = program.days[prefs.activeDayIdx];
+    if (!f || !d || d.isRest || !d.exercises || !d.exercises.length) return;
+    if (document.getElementById('btnFinishDay')) return;
+    const oldClear = f.querySelector('button[onclick="clearTodayChecks()"]');
+    if (oldClear) {
+      oldClear.className = 'secondary-btn';
+      oldClear.style.flex = '1';
+      oldClear.textContent = '🔄 تصفير اليوم';
+    }
+    const oldAdd = f.querySelector('button[onclick="openExerciseModal(null)"]');
+    if (oldAdd) oldAdd.style.flex = '1';
+    const b = document.createElement('button');
+    b.id = 'btnFinishDay';
+    b.className = 'primary-btn';
+    b.style.cssText = 'flex-basis:100%;order:-1;';
+    b.textContent = '✅ إنهاء اليوم والانتقال للتالي';
+    b.onclick = function(){
+      const day = program.days[prefs.activeDayIdx];
+      if (!day) return;
+      if (typeof doneMap !== 'undefined' && day.exercises) {
+        day.exercises.forEach(ex => doneMap[ex.id] = true);
+      }
+      prefs.activeDayIdx = (prefs.activeDayIdx + 1) % program.days.length;
+      saveAll(); renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (typeof showToast === 'function') showToast('تم إنجاز ' + day.shortTitle + ' والانتقال للتالي ✅💪');
+    };
+    f.prepend(b);
+  }
+  const _old = renderAll;
+  renderAll = function(){ _old(); addBtn(); };
+  const f0 = document.getElementById('sessionFooter');
+  if (f0 && f0.children.length) addBtn();
+})();
+</script>
+
 </body>
 </html>
